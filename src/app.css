@@ -50,6 +50,11 @@ html { scroll-behavior: smooth; }
 .pill.green { background: var(--green); color: #fff; }
 .pill.green:hover { background: var(--green-d); }
 .pill:disabled { opacity: 0.5; cursor: not-allowed; }
+.pill[aria-disabled="true"] { opacity: 0.55; }
+.pill[aria-disabled="true"]:hover { background: var(--green); }
+.sent { text-align: center; margin-top: 32px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.sent h3 { margin: 0; font-size: 20px; }
+.sent p { margin: 0; color: var(--ink-2); }
 .link { background: none; border: 0; padding: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .link.muted { color: var(--ink-2); font-weight: 500; font-size: 13px; }
 

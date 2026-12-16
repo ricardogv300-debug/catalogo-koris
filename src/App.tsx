@@ -32,6 +32,8 @@ export default function App() {
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  /** Link del último pedido enviado: el carrito se vacía para no mandar el mismo pedido dos veces */
+  const [lastOrder, setLastOrder] = usePersisted('koris-ultimo-pedido-v1', '');
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -46,14 +48,29 @@ export default function App() {
   const add = (p: Product) => {
     cart.add(p.id);
     setJustAdded(p.id);
+    setLastOrder('');
   };
 
   const ready = !!name.trim() && !!point && cart.items.length > 0;
   const orderUrl = ready && point ? waLink(orderMessage(name, cart.items, point.name, note)) : undefined;
   // Un link normal (no window.open): así abre WhatsApp en cualquier navegador y dentro de otras apps.
+  // Si todo está listo, dejamos que el link abra WhatsApp y después vaciamos el carrito.
   const send = (e: React.MouseEvent) => {
     setTried(true);
-    if (!ready) e.preventDefault();
+    if (!ready || !orderUrl) {
+      e.preventDefault();
+      return;
+    }
+    setTimeout(() => {
+      setLastOrder(orderUrl);
+      cart.clear();
+      setNote('');
+      setTried(false);
+    }, 600);
+  };
+  const newOrder = () => {
+    setLastOrder('');
+    setOpen(false);
   };
 
   return (
@@ -205,7 +222,19 @@ export default function App() {
             </div>
 
             <div className="drawer-list">
-              {cart.items.length === 0 && <p className="empty">Tu pedido está vacío. Agrega una caja para empezar.</p>}
+              {cart.items.length === 0 && lastOrder && (
+                <div className="sent">
+                  <h3>¡Listo! 🌽</h3>
+                  <p>Se abrió WhatsApp con tu pedido. Solo falta tocar Enviar allá.</p>
+                  <a className="pill ghost" href={lastOrder} target="_blank" rel="noopener">
+                    <WhatsIcon /> Abrir WhatsApp otra vez
+                  </a>
+                  <button className="link" onClick={newOrder}>
+                    Hacer otro pedido
+                  </button>
+                </div>
+              )}
+              {cart.items.length === 0 && !lastOrder && <p className="empty">Tu pedido está vacío. Agrega una caja para empezar.</p>}
               {cart.items.map((i) => (
                 <div className="line" key={i.pid}>
                   <img src={img(i.product.img)} alt="" />
@@ -232,6 +261,7 @@ export default function App() {
               ))}
             </div>
 
+            {!(cart.items.length === 0 && lastOrder) && (
             <div className="drawer-foot">
               <div className="total">
                 <span>Total</span>
@@ -243,6 +273,7 @@ export default function App() {
                 <legend>Punto de entrega (obligatorio)</legend>
                 <Points value={pointId} onChange={setPointId} name="entrega-pedido" compact />
               </fieldset>
+              {tried && cart.items.length === 0 && <p className="err">Agrega al menos una caja a tu pedido.</p>}
               {tried && !point && <p className="err">Elige un punto de entrega.</p>}
               <label className="field">
                 <span>¿A nombre de quién?</span>
@@ -264,6 +295,7 @@ export default function App() {
               </a>
               <p className="hint">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
             </div>
+            )}
           </aside>
         </div>
       )}
