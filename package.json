@@ -1,0 +1,26 @@
+{
+  "name": "catalogo-koris",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pdf": "node scripts/make-pdf.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter-tight": "^5.2.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "playwright": "^1.52.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.0"
+  }
+}
