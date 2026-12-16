@@ -32,8 +32,17 @@ export default function App() {
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+
+  // El último pedido antes se guardaba en localStorage; ahora vive solo en la pestaña.
+  useEffect(() => {
+    try {
+      localStorage.removeItem('koris-ultimo-pedido-v1');
+    } catch {
+      /* modo privado */
+    }
+  }, []);
   /** Link del último pedido enviado: el carrito se vacía para no mandar el mismo pedido dos veces */
-  const [lastOrder, setLastOrder] = usePersisted('koris-ultimo-pedido-v1', '');
+  const [lastOrder, setLastOrder] = usePersisted('koris-ultimo-pedido-v1', '', 'session');
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';

@@ -8,22 +8,29 @@ export type CartLine = Line & { product: Product; subtotal: number };
 const KEY = 'koris-carrito-v1';
 export const MAX_QTY = 20;
 
+// Canastas viejas que se guardaban en localStorage: se borran para que no reaparezcan.
+try {
+  localStorage.removeItem(KEY);
+} catch {
+  /* modo privado */
+}
+
 function load(): Line[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+    const raw = JSON.parse(sessionStorage.getItem(KEY) || '[]');
     return Array.isArray(raw) ? raw.filter((l) => l && typeof l.qty === 'number' && findProduct(l.pid)) : [];
   } catch {
     return [];
   }
 }
 
-/** Carrito guardado en el teléfono (localStorage). Si no se puede guardar, funciona igual. */
+/** Carrito guardado solo mientras la pestaña esté abierta (sessionStorage): aguanta recargar, se borra al cerrar. */
 export function useCart() {
   const [lines, setLines] = useState<Line[]>(load);
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(lines));
+      sessionStorage.setItem(KEY, JSON.stringify(lines));
     } catch {
       /* modo privado */
     }
