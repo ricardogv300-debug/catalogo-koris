@@ -12,11 +12,12 @@ export const STORE = {
   currency: 'MXN',
 };
 
-/** Puntos de entrega (de ejemplo). Agrega, quita o renombra aquí. */
-export const DELIVERY_POINTS = [
-  { id: 'plaza-ciudadela', name: 'Plaza Ciudadela' },
-  { id: 'plaza-santa-anita', name: 'Plaza Santa Anita' },
-  { id: 'zone-real', name: 'Zona Real' },
-];
+/**
+ * Promoción de envío gratis. Cambia aquí los números.
+ * - anyBoxes: desde cuántas cajas en total (chicas, o chicas y grandes surtidas)
+ * - bigBoxes: desde cuántas cajas grandes
+ * La entrega ya no se elige en la página: se acuerda con el cliente por WhatsApp.
+ */
+export const FREE_SHIPPING = { anyBoxes: 5, bigBoxes: 3 };
 
 export const fmt = (n: number) => '$' + n.toLocaleString('es-MX');

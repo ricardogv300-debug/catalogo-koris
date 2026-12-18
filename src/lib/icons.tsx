@@ -59,9 +59,11 @@ export const InstaIcon = ({ size }: P) => (
     <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
   </svg>
 );
-export const PinIcon = ({ size }: P) => (
+export const TruckIcon = ({ size }: P) => (
   <svg {...base(size)}>
-    <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
-    <circle cx="12" cy="9.5" r="2.5" />
+    <path d="M3 6.5h10.5v9H3z" />
+    <path d="M13.5 9.5h4l3 3.2v2.8h-7" />
+    <circle cx="7" cy="17" r="1.8" />
+    <circle cx="17" cy="17" r="1.8" />
   </svg>
 );

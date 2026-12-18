@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter-tight';
 import './print.css';
-import { DELIVERY_POINTS, STORE, fmt } from '../config';
+import { FREE_SHIPPING, STORE, fmt } from '../config';
 import { PRODUCTS } from '../data/products';
 import { productMessage, waLink } from '../lib/whatsapp';
 import { WhatsIcon, InstaIcon } from '../lib/icons';
@@ -35,7 +35,12 @@ function Print() {
           <span>
             Toca <strong>Pedir</strong> en cualquier caja y te llevamos a WhatsApp.
           </span>
-          <span className="points-line">Entregas en {DELIVERY_POINTS.map((d) => d.name).join(' · ')}</span>
+          <span>La entrega la acordamos contigo por WhatsApp.</span>
+          <span className="promo-line">
+            <b>Envío gratis</b> desde {FREE_SHIPPING.anyBoxes} cajas de{' '}
+            {PRODUCTS.find((p) => p.size === 'chica')?.pieces}, {FREE_SHIPPING.bigBoxes} cajas de{' '}
+            {PRODUCTS.find((p) => p.size === 'grande')?.pieces} o {FREE_SHIPPING.anyBoxes} cajas surtidas.
+          </span>
         </div>
       </section>
 
@@ -45,6 +50,14 @@ function Print() {
           <h2>Nuestras cajas</h2>
           <p className="list-sub">Dos presentaciones, el mismo sabor de siempre.</p>
         </header>
+
+        <div className="promo">
+          <b>Envío gratis</b>
+          <span>
+            {PRODUCTS.map((p) => `${p.size === 'grande' ? FREE_SHIPPING.bigBoxes : FREE_SHIPPING.anyBoxes} cajas de ${p.pieces}`).join(' · ')} ·{' '}
+            {FREE_SHIPPING.anyBoxes} cajas surtidas
+          </span>
+        </div>
 
         <div className="items">
           {PRODUCTS.map((p) => (

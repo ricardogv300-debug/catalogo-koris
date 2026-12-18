@@ -1,11 +1,12 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import { DELIVERY_POINTS, STORE, fmt } from './config';
+import { FREE_SHIPPING, STORE, fmt } from './config';
 import { usePersisted } from './lib/storage';
 import { PRODUCTS, type Product } from './data/products';
 import { useCart } from './lib/cart';
 import Benefits from './Benefits';
 import { orderMessage, waLink } from './lib/whatsapp';
+import { freeShipping } from './lib/shipping';
 import {
   ArrowIcon,
   BagIcon,
@@ -14,8 +15,8 @@ import {
   DownloadIcon,
   InstaIcon,
   MinusIcon,
-  PinIcon,
   PlusIcon,
+  TruckIcon,
   WhatsIcon,
 } from './lib/icons';
 
@@ -27,16 +28,16 @@ export default function App() {
   const cart = useCart();
   const [open, setOpen] = useState(false);
   const [name, setName] = usePersisted('koris-nombre-v1', '');
-  const [pointId, setPointId] = usePersisted('koris-entrega-v1', '');
-  const point = DELIVERY_POINTS.find((p) => p.id === pointId);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const [justAdded, setJustAdded] = useState<string | null>(null);
 
   // El último pedido antes se guardaba en localStorage; ahora vive solo en la pestaña.
+  // El punto de entrega ya no se usa (la entrega se acuerda por WhatsApp).
   useEffect(() => {
     try {
       localStorage.removeItem('koris-ultimo-pedido-v1');
+      localStorage.removeItem('koris-entrega-v1');
     } catch {
       /* modo privado */
     }
@@ -60,8 +61,9 @@ export default function App() {
     setLastOrder('');
   };
 
-  const ready = !!name.trim() && !!point && cart.items.length > 0;
-  const orderUrl = ready && point ? waLink(orderMessage(name, cart.items, point.name, note)) : undefined;
+  const ship = freeShipping(cart.items);
+  const ready = !!name.trim() && cart.items.length > 0;
+  const orderUrl = ready ? waLink(orderMessage(name, cart.items, note)) : undefined;
   // Un link normal (no window.open): así abre WhatsApp en cualquier navegador y dentro de otras apps.
   // Si todo está listo, dejamos que el link abra WhatsApp y después vaciamos el carrito.
   const send = (e: React.MouseEvent) => {
@@ -124,7 +126,7 @@ export default function App() {
             <b>1</b> Elige tu caja
           </li>
           <li>
-            <b>2</b> Elige dónde recoger
+            <b>2</b> Revisa tu pedido
           </li>
           <li>
             <b>3</b> Envíalo por WhatsApp
@@ -135,6 +137,23 @@ export default function App() {
           <div className="block-head">
             <h2>Elige tu caja</h2>
             <p>Dos presentaciones, el mismo sabor de siempre.</p>
+          </div>
+          <div className="promo card">
+            <span className="promo-icon">
+              <TruckIcon size={26} />
+            </span>
+            <div className="promo-text">
+              <b>Envío gratis</b>
+              <ul>
+                {PRODUCTS.map((p) => (
+                  <li key={p.id}>
+                    {p.size === 'grande' ? FREE_SHIPPING.bigBoxes : FREE_SHIPPING.anyBoxes} cajas de {p.pieces}
+                  </li>
+                ))}
+                <li>{FREE_SHIPPING.anyBoxes} cajas surtidas</li>
+              </ul>
+              <p>La entrega la acordamos contigo por WhatsApp.</p>
+            </div>
           </div>
           <div className="grid">
             {PRODUCTS.map((p) => {
@@ -209,10 +228,13 @@ export default function App() {
       </main>
 
       {cart.count > 0 && !open && (
-        <button className="float" onClick={() => setOpen(true)}>
-          <BagIcon /> Ver mi pedido <span className="float-total">{fmt(cart.total)}</span>
-          <span className="float-count">{cart.count}</span>
-        </button>
+        <div className="float-wrap">
+          <ShipBar ship={ship} compact />
+          <button className="float" onClick={() => setOpen(true)}>
+            <BagIcon /> Ver mi pedido <span className="float-total">{fmt(cart.total)}</span>
+            <span className="float-count">{cart.count}</span>
+          </button>
+        </div>
       )}
 
       {open && (
@@ -272,18 +294,14 @@ export default function App() {
 
             {!(cart.items.length === 0 && lastOrder) && (
             <div className="drawer-foot">
+              {cart.items.length > 0 && <ShipBar ship={ship} />}
               <div className="total">
                 <span>Total</span>
                 <b>
                   {fmt(cart.total)} <small>{STORE.currency}</small>
                 </b>
               </div>
-              <fieldset className="field">
-                <legend>Punto de entrega (obligatorio)</legend>
-                <Points value={pointId} onChange={setPointId} name="entrega-pedido" compact />
-              </fieldset>
               {tried && cart.items.length === 0 && <p className="err">Agrega al menos una caja a tu pedido.</p>}
-              {tried && !point && <p className="err">Elige un punto de entrega.</p>}
               <label className="field">
                 <span>¿A nombre de quién?</span>
                 <input
@@ -297,12 +315,12 @@ export default function App() {
               {tried && !name.trim() && <p className="err">Escribe tu nombre para enviar el pedido.</p>}
               <label className="field">
                 <span>Nota (opcional)</span>
-                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej. paso a recoger el sábado" />
+                <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej. colonia o zona, y qué día te queda" />
               </label>
               <a className="pill green full big" href={orderUrl ?? '#'} target="_blank" rel="noopener" onClick={send} aria-disabled={!ready}>
                 <WhatsIcon /> Realizar pedido
               </a>
-              <p className="hint">Se abrirá WhatsApp con tu pedido listo para enviar.</p>
+              <p className="hint">Se abrirá WhatsApp con tu pedido listo para enviar. Ahí acordamos la entrega.</p>
             </div>
             )}
           </aside>
@@ -312,21 +330,21 @@ export default function App() {
   );
 }
 
-function Points({ value, onChange, name, compact = false }: { value: string; onChange: (v: string) => void; name: string; compact?: boolean }) {
+/** Barrita que se llena según el pedido y dice cuánto falta para el envío gratis */
+function ShipBar({ ship, compact = false }: { ship: ReturnType<typeof freeShipping>; compact?: boolean }) {
+  const pct = Math.round(ship.progress * 100);
   return (
-    <div className={`points${compact ? ' compact' : ''}`} role="radiogroup">
-      {DELIVERY_POINTS.map((p) => (
-        <label key={p.id} className={`point${value === p.id ? ' on' : ''}`}>
-          <input type="radio" name={name} value={p.id} checked={value === p.id} onChange={() => onChange(p.id)} />
-          <span className="pin" aria-hidden="true">
-            <PinIcon size={compact ? 16 : 20} />
-          </span>
-          <span className="point-name">{p.name}</span>
-          <span className="check" aria-hidden="true">
-            <CheckIcon size={14} />
-          </span>
-        </label>
-      ))}
+    <div className={`shipbar${ship.free ? ' done' : ''}${compact ? ' compact' : ''}`} role="status" aria-live="polite">
+      <div className="shipbar-text">
+        <span className="shipbar-icon">{ship.free ? <CheckIcon size={14} /> : <TruckIcon size={16} />}</span>
+        <span>
+          <b>{ship.title}</b>
+          {ship.detail && !compact && <small>{ship.detail}</small>}
+        </span>
+      </div>
+      <div className="shipbar-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Avance para el envío gratis">
+        <span style={{ width: `${pct}%` }} />
+      </div>
     </div>
   );
 }

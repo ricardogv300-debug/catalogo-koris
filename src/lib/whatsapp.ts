@@ -1,9 +1,11 @@
 import { STORE, fmt } from '../config';
 import type { CartLine } from './cart';
+import { freeShipping } from './shipping';
 
 /** Texto del pedido que le llega a Koris */
-export function orderMessage(name: string, items: CartLine[], point: string, note = ''): string {
+export function orderMessage(name: string, items: CartLine[], note = ''): string {
   const total = items.reduce((a, i) => a + i.subtotal, 0);
+  const ship = freeShipping(items);
   const lines = items.map((i) => `• ${i.qty} x ${i.product.name} — ${fmt(i.product.price)} c/u = *${fmt(i.subtotal)}*`);
   return [
     `¡Hola ${STORE.name}! 🌽`,
@@ -12,7 +14,9 @@ export function orderMessage(name: string, items: CartLine[], point: string, not
     ...lines,
     '',
     `*Total: ${fmt(total)} ${STORE.currency}*`,
-    `📍 Punto de entrega: *${point}*`,
+    ...(ship.free
+      ? ['🚚 *Envío gratis* (promoción)', '📍 Entrega: la acordamos por aquí']
+      : ['🚚 Envío y entrega: los acordamos por aquí']),
     ...(note.trim() ? ['', `Nota: ${note.trim()}`] : []),
   ].join('\n');
 }

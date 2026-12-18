@@ -58,7 +58,7 @@ html { scroll-behavior: smooth; }
 .link { background: none; border: 0; padding: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .link.muted { color: var(--ink-2); font-weight: 500; font-size: 13px; }
 
-main { width: min(1080px, calc(100% - 20px)); margin: 14px auto 0; display: flex; flex-direction: column; gap: 22px; padding-bottom: 110px; }
+main { width: min(1080px, calc(100% - 20px)); margin: 14px auto 0; display: flex; flex-direction: column; gap: 22px; padding-bottom: 180px; }
 
 /* hero */
 .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; overflow: hidden; min-height: 520px; }
@@ -109,11 +109,15 @@ h2 { margin: 0; font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -0.04em; li
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
 /* floating cart */
-.float {
+.float-wrap {
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30;
-  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; min-height: 58px;
+  width: max-content; max-width: calc(100% - 24px); display: flex; flex-direction: column; align-items: stretch; gap: 8px;
+  animation: up 0.25s ease-out;
+}
+.float {
+  display: flex; justify-content: center; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; min-height: 58px;
   background: var(--ink); color: #fff8ea; border: 0; border-radius: 999px; font-weight: 700; font-size: 16px;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.45); animation: up 0.25s ease-out;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.45);
 }
 .float-total { opacity: 0.75; font-weight: 600; }
 .float-count { width: 42px; height: 42px; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; font-weight: 800; }
@@ -149,26 +153,32 @@ h2 { margin: 0; font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -0.04em; li
 .err { margin: -4px 0 0; color: #b3261e; font-size: 13px; }
 .hint { margin: 0; text-align: center; font-size: 13px; color: var(--ink-2); }
 
-/* puntos de entrega */
-.points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.point {
-  position: relative; display: flex; align-items: center; gap: 12px; padding: 18px; min-height: 76px; cursor: pointer;
-  background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.01em;
-  transition: border-color 0.15s, background 0.15s;
-}
-.point input { position: absolute; opacity: 0; pointer-events: none; }
-.point:has(input:focus-visible) { outline: 3px solid rgba(46, 125, 18, 0.35); outline-offset: 2px; }
-.pin { width: 42px; height: 42px; flex: none; border-radius: 50%; background: #f6ecd8; color: var(--ink-2); display: grid; place-items: center; }
-.point-name { flex: 1; }
-.check { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; }
-.point.on { border-color: var(--green); background: #f3f9ec; }
-.point.on .pin { background: var(--yellow); color: var(--ink); }
-.point.on .check { background: var(--green); border-color: var(--green); color: #fff; }
-.points.compact { grid-template-columns: 1fr; gap: 6px; }
-.points.compact .point { min-height: 52px; padding: 8px 12px; font-size: 15px; border-radius: 16px; }
-.points.compact .pin { width: 32px; height: 32px; }
+/* promoción de envío gratis */
+.promo { display: flex; align-items: center; gap: 16px; padding: 16px 20px; margin-bottom: 16px; background: #f3f9ec; border-color: #cfe5bd; }
+.promo-icon { width: 54px; height: 54px; flex: none; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-items: center; }
+.promo-text { display: flex; flex-direction: column; gap: 6px; }
+.promo-text b { font-size: 19px; letter-spacing: -0.02em; }
+.promo-text ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.promo-text li { padding: 4px 11px; border-radius: 999px; background: var(--card); border: 1px solid #cfe5bd; font-size: 14px; font-weight: 650; color: var(--green-d); }
+.promo-text p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* barrita de envío gratis */
+.shipbar { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: #f6ecd8; border: 1px solid var(--line); }
+.shipbar-text { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.25; }
+.shipbar-text b { display: block; font-weight: 700; }
+.shipbar-text small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.shipbar-icon { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; }
+.shipbar-track { height: 8px; border-radius: 99px; background: rgba(26, 20, 12, 0.1); overflow: hidden; }
+.shipbar-track span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width 0.35s ease-out; }
+.shipbar.done { background: #f3f9ec; border-color: #cfe5bd; color: var(--green-d); }
+.shipbar.done .shipbar-icon { background: var(--green); color: #fff; }
+.shipbar.done .shipbar-track span { background: var(--green); }
+.shipbar.compact { padding: 8px 12px; gap: 6px; border-radius: 16px; background: var(--card); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.35); }
+.shipbar.compact.done { background: #f3f9ec; }
+.shipbar.compact .shipbar-text { font-size: 13px; }
+.shipbar.compact .shipbar-icon { width: 24px; height: 24px; }
+.shipbar.compact .shipbar-track { height: 6px; }
 fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
-fieldset.field legend { padding: 0; margin-bottom: 6px; }
 
 /* beneficios: línea del tiempo */
 .benefits { padding: clamp(22px, 4vw, 40px); background: linear-gradient(var(--card), var(--card)); }
@@ -191,7 +201,8 @@ fieldset.field legend { padding: 0; margin-bottom: 6px; }
   .road li, .road li.high, .road li.low { flex-direction: row; text-align: left; margin-top: 0; align-items: center; gap: 16px; }
   .stop { width: 88px; height: 88px; box-shadow: 0 5px 0 var(--ink); }
   .stop svg { width: 72px; height: 72px; }
-  .points { grid-template-columns: 1fr; }
+  .promo { align-items: flex-start; padding: 14px 16px; }
+  .promo-icon { width: 44px; height: 44px; }
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-art { min-height: 300px; order: 2; }
   .hero-art img { height: 300px; }
